@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14254b">
+<meta name="description" content="店舗共通の家電JAN検索・カラー別JAN管理・Gemini商品比較と接客支援アプリ">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="家電JAN検索">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<title>店舗共通 家電JAN・Geminiサポート</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f4f7fc;--blue:#2563eb;--navy:#14254b;--line:#e2e8f0;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(135deg,#14254b,#25447d);color:#fff;padding:22px 17px 25px}
+.wrap{max-width:860px;margin:auto}header h1{font-size:22px;margin:0 0 6px}header p{font-size:13px;color:#dbeafe;line-height:1.6;margin:0}
+main{max-width:860px;margin:auto;padding:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 3px 14px #14254b08}
+h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:0 0 9px}
+.tabs{display:flex;gap:8px;margin-bottom:13px}.tab{flex:1;border:1px solid var(--line);background:#f7f9fc;color:#4b5b73;border-radius:10px;padding:11px;font-weight:700}.tab.active{background:#eaf2ff;color:#1d4ed8;border-color:#a9c5ff}
+label{display:block;font-size:12px;font-weight:750;color:#475569;margin:11px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#172033;font:inherit;font-size:15px}
+textarea{min-height:125px;resize:vertical;line-height:1.55}
+button{border:0;border-radius:10px;padding:11px 13px;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+.primary{background:var(--blue);color:#fff;width:100%;padding:14px;margin-top:13px}.secondary{background:#eaf2ff;color:#1d4ed8}.light{background:#f1f4f8;color:#42516a}.danger{background:#fff0ee;color:#b42318}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.note{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0 0}
+.notice{font-size:12px;line-height:1.65;padding:11px 12px;border-radius:10px;margin-top:10px}.green{background:#eaf8f1;color:#116149;border:1px solid #c3ead7}.yellow{background:#fff8e8;color:#805600;border:1px solid #f2dfad}
+.hidden{display:none!important}.searchlink{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none;color:#1d4ed8;font-size:13px;font-weight:700}.searchlink:first-of-type{border-top:0}
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#edf3ff;color:#2454a5;font-size:11px;font-weight:750}
+table{border-collapse:collapse;width:100%;min-width:440px;font-size:12px}th,td{border-bottom:1px solid var(--line);text-align:left;padding:9px 7px;vertical-align:top}th{background:#f7f9fc;color:#516078;font-size:11px}.tablewrap{overflow:auto}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row input{width:auto}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.item{border-top:1px solid var(--line);padding:11px 0}.item:first-child{border-top:0}.item strong{font-size:13px}.item small{color:var(--muted);font-size:11px}
+.cardgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.colorcard{border:1px solid var(--line);border-radius:11px;padding:11px}.colorcard b{font-size:13px}.colorcard p{font-size:12px;color:#475569;margin:6px 0 0;overflow-wrap:anywhere}
+.empty{color:var(--muted);font-size:12px;line-height:1.6}.history{padding:9px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px}
+#reader video{width:100%!important;border-radius:9px}
+#reader__scan_region{min-height:160px}
+#reader__dashboard_section_csr button{background:#eaf2ff;color:#1d4ed8;border-radius:8px;padding:8px}
+#reader__dashboard_section_csr select{font-size:13px;padding:8px}
+
+@media(min-width:650px){main{padding:20px}.cardgrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:390px){main{padding:10px}.panel{padding:13px}.grid2{grid-template-columns:1fr}}
+
+.store-status{display:flex;align-items:center;gap:8px;font-size:12px;color:#475569;margin-top:9px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#d97706;display:inline-block}
+.status-dot.online{background:#16a34a}
+.ai-output{white-space:pre-wrap;line-height:1.75;font-size:13px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:13px;margin-top:12px;overflow-wrap:anywhere}
+.ai-meta{font-size:11px;color:#64748b;margin-top:7px}
+.smallbtn{padding:8px 10px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>店舗共通 家電JAN・Geminiサポート</h1>
+<p>JAN検索・色別JAN管理・商品比較・Gemini接客サポートを、店舗スタッフ全員で共有</p>
+</div></header>
+<div class="wrap" style="padding:10px 14px 0">
+  <div class="notice green" style="margin:0">
+    <b>ホーム画面に追加できます</b><br>
+    iPhone：Safariでこのページを開き、共有ボタン →「ホーム画面に追加」。
+    Android：Chromeのメニューから「ホーム画面に追加」または「アプリをインストール」。
+  </div>
+</div>
+<main>
+
+<section class="panel" id="storeLoginPanel">
+  <div class="row" style="justify-content:space-between;align-items:center">
+    <h2 style="margin:0">店舗共通ログイン</h2>
+    <span class="pill">個人登録不要</span>
+  </div>
+  <p class="note">店舗で決めた共通パスコードを最初の1回だけ入力。個人アカウントやスタッフ登録は不要です。</p>
+  <label for="storePasscode">店舗共通パスコード</label>
+  <input id="storePasscode" type="password" autocomplete="current-password" placeholder="店舗で共有されたコード">
+  <div class="actions">
+    <button class="secondary" onclick="loginStore()">ログイン・商品データを同期</button>
+    <button class="light" onclick="logoutStore()">ログアウト</button>
+  </div>
+  <div class="store-status"><span id="storeStatusDot" class="status-dot"></span><span id="storeStatusText">未ログイン：この端末内だけに保存されます</span></div>
+</section>
+
+<section class="panel">
+<h2>① 商品を検索する</h2>
+<div class="tabs">
+<button class="tab active" id="tabJan" onclick="setMode('jan')">JANコード</button>
+<button class="tab" id="tabName" onclick="setMode('name')">商品名・型番</button>
+</div>
+<div id="janPane">
+<label for="janInput">JANコード（8桁または13桁）</label>
+<input id="janInput" inputmode="numeric" placeholder="例：4901234567890">
+<div class="actions" style="margin-top:9px">
+<button type="button" class="secondary" onclick="startCameraScan()">📷 カメラでJANを読み取る</button>
+<button type="button" class="light" onclick="document.getElementById('barcodeFile').click()">写真から読み取る</button>
+<input id="barcodeFile" type="file" accept="image/*" capture="environment" class="hidden" onchange="scanBarcodeImage(this.files && this.files[0])">
+</div>
+<div id="scanPanel" class="hidden" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px">
+    <b style="font-size:13px">JANコード読み取り</b>
+    <button type="button" class="danger" onclick="stopCameraScan()">読み取り終了</button>
+  </div>
+  <div id="reader" style="width:100%;max-width:520px;margin:auto;overflow:hidden;border-radius:9px"></div>
+  <p id="scanStatus" class="note">バーコードを枠内に合わせてください。</p>
+</div>
+</div>
+<div id="namePane" class="hidden">
+<label for="nameInput">商品名・型番・メーカー</label>
+<input id="nameInput" placeholder="例：パナソニック EH-NA0J">
+</div>
+<div class="grid2">
+<div><label for="category">商品カテゴリ</label>
+<select id="category"><option>家電全般</option><option>テレビ・レコーダー</option><option>冷蔵庫・冷凍庫</option><option>洗濯機・乾燥機</option><option>エアコン・季節家電</option><option>調理家電</option><option>美容家電・健康家電</option><option>掃除機</option><option>オーディオ・カメラ</option></select></div>
+<div><label for="market">検索サイト</label>
+<select id="market"><option value="google">Google</option><option value="bing">Bing</option><option value="yahoo">Yahoo! JAPAN</option></select></div>
+</div>
+<button class="primary" onclick="makeSearches()">検索リンクを作成</button>
+<div class="notice green">APIキー不要・会員登録不要・アプリ利用料なし。検索サイトは通常のブラウザで開きます。</div>
+</section>
+
+<section class="panel hidden" id="searchPanel">
+<h2>② 検索リンク</h2>
+<p class="note" style="margin-top:-4px">目的別に検索できるよ。リンクをタップして検索結果を確認してね。</p>
+<div id="searchLinks"></div>
+</section>
+
+
+<section class="panel" id="geminiPanel">
+  <div class="row" style="justify-content:space-between;align-items:center">
+    <h2 style="margin:0">Gemini AI 商品判定・接客サポート</h2>
+    <span class="pill">Gemini 3.8 Flash</span>
+  </div>
+  <p class="note">メーカー公式ページや商品仕様の文章を貼り付けると、Geminiが内容を整理します。JANだけから未確認の仕様を作り出すことはしません。</p>
+  <label for="aiTask">AIサポートの種類</label>
+  <select id="aiTask">
+    <option value="product">商品情報の整理・JAN取り違えチェック</option>
+    <option value="compare">2商品の詳細比較（旧型・新型・グレード差）</option>
+    <option value="sales">接客トーク・おすすめ理由の作成</option>
+  </select>
+  <label for="aiProductA">商品A（JAN・商品名・型番）</label>
+  <input id="aiProductA" placeholder="JANを読み取った商品名・型番など">
+  <label for="aiSourceA">商品Aのメーカー情報・仕様・検索結果</label>
+  <textarea id="aiSourceA" placeholder="メーカー公式ページや仕様表からコピーした文章を貼り付け"></textarea>
+  <div class="actions">
+    <button class="light smallbtn" onclick="copySearchTextToAi()">③の貼り付け文章を反映</button>
+    <button class="light smallbtn" onclick="copyCompareToAi()">⑤の比較情報を反映</button>
+  </div>
+  <label for="aiProductB">商品B（比較する場合）</label>
+  <input id="aiProductB" placeholder="商品名・型番・JANなど（任意）">
+  <label for="aiSourceB">商品Bの仕様・メーカー情報（比較する場合）</label>
+  <textarea id="aiSourceB" placeholder="比較対象の仕様や商品説明を貼り付け（任意）"></textarea>
+  <label for="aiCustomerNeed">お客様の用途・希望（接客サポートの場合）</label>
+  <input id="aiCustomerNeed" placeholder="例：一人暮らし、手入れが簡単、静音性を重視">
+  <label for="aiQuestion">特に知りたいこと（任意）</label>
+  <textarea id="aiQuestion" style="min-height:75px" placeholder="例：この2機種の違いと、接客時に説明すべき点を教えて"></textarea>
+  <button id="aiRunButton" class="primary" onclick="runGemini()">Geminiで分析する</button>
+  <div id="aiResult" class="ai-output hidden"></div>
+  <p id="aiMeta" class="ai-meta">AI分析はログイン後に利用できます。無料枠の上限や混雑時には利用できない場合があります。</p>
+  <div class="notice yellow">公開済みのメーカー商品情報だけを入力してください。お客様の氏名・連絡先・購入履歴、社内限定資料は入力しないでください。AIの回答は接客補助であり、最終的な仕様はメーカー資料で確認してください。</div>
+</section>
+
+<section class="panel">
+<h2>③ 検索結果を貼り付けてJAN・色を抽出</h2>
+<p class="note" style="margin-top:-4px">メーカー公式サイトや販売ページの説明文・仕様表をコピーして貼り付けてください。同じ行に色名とJANがあれば、対応候補として抽出します。</p>
+<textarea id="sourceText" placeholder="商品名、型番、カラー、JANコードなどの検索結果をここに貼り付け"></textarea>
+<button class="primary" onclick="extractData()">JAN・色を抽出する</button>
+<div id="extractOutput"></div>
+</section>
+
+<section class="panel">
+<h2>④ 似ている商品・取り違え注意チェック</h2>
+<p class="note" style="margin-top:-4px">商品名・型番・JAN・仕様を見比べ、同シリーズや類似モデル、アクセサリー品、容量・サイズ違いなどの確認ポイントを整理します。</p>
+<div class="notice yellow">無料・API不要で使える端末内チェックです。生成AIによる判定ではなく、文字列・型番・仕様キーワードの照合です。似ているという結果だけで同一商品と判断しないでください。</div>
+<label for="compareAName">商品A（現在確認している商品）</label>
+<input id="compareAName" placeholder="商品名・メーカー・型番">
+<label for="compareASpec">商品Aの仕様・JAN（任意）</label>
+<textarea id="compareASpec" style="min-height:75px" placeholder="例：EH-NA0J、1.6m3/分、1200W、JAN 490..."></textarea>
+<label for="compareBText">商品B（似ている候補）</label>
+<textarea id="compareBText" placeholder="商品名・型番・仕様・JAN・検索結果の説明文を貼り付け"></textarea>
+<div class="actions">
+<button class="secondary" onclick="runSimilarityCheck()">類似商品・注意点をチェック</button>
+<button class="light" onclick="fillCompareFromForm()">保存フォームから商品Aへ反映</button>
+<button class="light" onclick="copyAiPrompt()">ChatGPT相談用の文章をコピー</button>
+</div>
+<div id="similarityOutput"></div>
+<p class="note">ChatGPT相談用の文章をコピーしたら、ChatGPTを開いて貼り付けてください。商品情報を外部AIに送信する前に、社内限定情報が含まれていないか確認してください。</p>
+</section>
+
+<section class="panel">
+<h2>⑤ 機能・旧型新型・グレード比較</h2>
+<p class="note" style="margin-top:-4px">2商品のメーカー仕様・商品説明を貼り付けると、発売年・型番・数値仕様・搭載機能・グレード表記を横並びで比較します。</p>
+<div class="notice yellow">無料の端末内チェックです。入力文に書かれていない機能は「非搭載」と断定せず「記載を確認できず」と表示します。型番の数字だけで新旧や上下グレードを決めつけません。</div>
+<label for="featureAName">商品A（例：旧型・標準モデル）</label>
+<input id="featureAName" placeholder="メーカー・商品名・型番">
+<label for="featureAText">商品Aの発売情報・仕様・機能</label>
+<textarea id="featureAText" placeholder="メーカー公式サイトの仕様・機能説明を貼り付けてください"></textarea>
+<label for="featureBName">商品B（例：新型・上位モデル）</label>
+<input id="featureBName" placeholder="メーカー・商品名・型番">
+<label for="featureBText">商品Bの発売情報・仕様・機能</label>
+<textarea id="featureBText" placeholder="比較する商品の仕様・機能説明を貼り付けてください"></textarea>
+<div class="actions">
+<button class="secondary" onclick="runFeatureComparison()">機能・仕様を比較</button>
+<button class="light" onclick="fillFeatureAFromForm()">保存フォームからAへ反映</button>
+<button class="light" onclick="copyFeaturePrompt()">AI比較用の文章をコピー</button>
+</div>
+<div id="featureCompareOutput"></div>
+<p class="note">AI比較用の文章をコピーしたらChatGPTに貼り付けて、用途に合う差や購入時の注意点を追加で確認できます。</p>
+</section>
+
+<section class="panel">
+<h2>⑥ 商品情報を保存する</h2>
+<label for="productName">商品名</label><input id="productName" placeholder="例：ヘアードライヤー">
+<div class="grid2">
+<div><label for="maker">メーカー</label><input id="maker" placeholder="例：パナソニック"></div>
+<div><label for="model">型番</label><input id="model" placeholder="例：EH-NA0J"></div>
+</div>
+<label for="productUrl">メーカー・商品ページURL（任意）</label><input id="productUrl" placeholder="https://...">
+<label for="colorsText">色とJANコード（1行に1色）</label>
+<textarea id="colorsText" placeholder="ブラック, 4900000000001&#10;ホワイト, 4900000000002&#10;ピンク, 4900000000003"></textarea>
+<label for="imageUrl">商品画像URL（任意）</label><input id="imageUrl" placeholder="https://...jpg">
+<div class="actions">
+<button class="secondary" onclick="saveProduct()">商品情報を保存</button>
+<button class="light" onclick="clearForm()">入力をクリア</button>
+</div>
+<p class="note">ログイン中は店舗共通データベースにも保存され、他のスタッフと共有されます。ログイン前はこの端末内だけに保存されます。</p>
+</section>
+
+<section class="panel">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">⑦ 保存した商品</h2><div class="actions" style="margin:0"><button class="secondary" onclick="exportCSV()">CSV出力</button><button class="light" onclick="exportJSON()">バックアップ</button></div></div>
+<div id="savedProducts"><p class="empty">保存した商品はありません。</p></div>
+</section>
+
+<section class="panel">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">⑧ 検索履歴</h2><button class="light" onclick="clearHistory()">履歴削除</button></div>
+<div id="history"><p class="empty">履歴はありません。</p></div>
+</section>
+
+<div class="notice yellow">JANからメーカー・販売店の検索先を開き、確認した商品情報を貼り付けてGeminiで分析します。検索サイトの結果を無断で自動取得する機能はありません。色とJANの正しい対応は、メーカー公式情報・商品ラベルで確認してください。</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+'use strict';
+let mode='jan', lastExtracted=[];
+let janScanner=null, cameraRunning=false, scanLocked=false;
+const $=id=>document.getElementById(id);
+const COLOR_WORDS=[
+['ブラック','黒','ジェットブラック'],['ホワイト','白','パールホワイト'],['アイボリー','オフホワイト'],['グレー','灰色','チャコール'],['シルバー','銀'],['ゴールド','金'],['ピンク','桃色','ローズ'],['レッド','赤','ワインレッド'],['ブルー','青','ネイビー','紺'],['グリーン','緑','カーキ','オリーブ'],['ブラウン','茶色'],['ベージュ','サンド'],['パープル','紫','ラベンダー'],['オレンジ','橙'],['イエロー','黄','黄色'],['クリア','透明'],['木目','ウッド']
+];
+function setMode(m){mode=m;$('janPane').classList.toggle('hidden',m!=='jan');$('namePane').classList.toggle('hidden',m!=='name');$('tabJan').classList.toggle('active',m==='jan');$('tabName').classList.toggle('active',m==='name')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function isJan(s){return /^\d{8}$|^\d{13}$/.test(s)}
+function getQuery(){return mode==='jan'?$ ('janInput').value.trim():$('nameInput').value.trim()}
+function searchBase(q){return mode==='jan'?'"'+q+'"':q}
+function linkFor(engine,q,kind){
+ let base=engine==='bing'?'https://www.bing.com/search?q=':engine==='yahoo'?'https://search.yahoo.co.jp/search?p=':'https://www.google.com/search?q=';
+ if(kind==='images'&&engine==='google')base='https://www.google.com/search?tbm=isch&q=';
+ if(kind==='images'&&engine==='bing')base='https://www.bing.com/images/search?q=';
+ if(kind==='images'&&engine==='yahoo')base='https://search.yahoo.co.jp/image/search?p=';
+ return base+encodeURIComponent(q);
+}
+function makeSearches(){
+ let q=getQuery();if(!q){alert(mode==='jan'?'JANコードを入力してください':'商品名・型番を入力してください');return}
+ if(mode==='jan'&&!isJan(q)){alert('JANコードは8桁または13桁で入力してください');return}
+ let base=searchBase(q),cat=$('category').value,engine=$('market').value;
+ let terms=[
+ ['① JAN・商品名の一致',base+' 商品名 メーカー 型番 '+cat],
+ ['② 色違い・カラーバリエーション',base+' 色違い カラーバリエーション カラー '+cat],
+ ['③ 色別JANコード',base+' 色 JANコード 490 '+cat],
+ ['④ 商品画像',base+' 商品画像 カラー'],
+ ['⑤ メーカー公式情報',base+' メーカー公式 '+cat],
+ ['⑥ 通販サイトの商品情報',base+' JAN カラー 商品 '+cat]
+ ];
+ $('searchLinks').innerHTML=terms.map((x,i)=>`<a class="searchlink" href="${linkFor(engine,x[1],i===3?'images':'web')}" target="_blank" rel="noopener"><span>${x[0]}<br><small style="font-weight:400;color:#64748b">${esc(x[1])}</small></span><span>検索 ↗</span></a>`).join('');
+ $('searchPanel').classList.remove('hidden');$('searchPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ let h=JSON.parse(localStorage.getItem('freeJanHistory')||'[]');h.unshift({q,when:new Date().toLocaleString('ja-JP')});localStorage.setItem('freeJanHistory',JSON.stringify(h.slice(0,15)));renderHistory();
+}
+function detectColors(s){let out=[];for(const group of COLOR_WORDS){if(group.some(w=>s.toLowerCase().includes(w.toLowerCase()))&&!out.includes(group[0]))out.push(group[0])}return out}
+function extractData(){
+ const raw=$('sourceText').value;if(!raw.trim()){alert('検索結果の文章を貼り付けてください');return}
+ const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out=[],seen=new Set();
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],codes=[...line.matchAll(/(?:^|[^\d])(\d{13}|\d{8})(?!\d)/g)].map(m=>m[1]);
+  const colors=detectColors(line);
+  for(const jan of codes){let k=jan+'|'+(colors.length===1?colors[0]:'');if(seen.has(k))continue;seen.add(k);out.push({jan,color:colors.length===1?colors[0]:'',status:colors.length===1?'同じ行に色名あり':'色との対応は未確認',line})}
+ }
+ const globalColors=detectColors(raw);
+ lastExtracted=out;
+ let html=`<div class="notice green">抽出結果：${out.length}件のJANコード ／ ${globalColors.length}種類の色名</div>`;
+ if(out.length){html+='<div class="tablewrap"><table><thead><tr><th>JANコード</th><th>色名候補</th><th>判定</th></tr></thead><tbody>'+out.map(x=>`<tr><td><b>${esc(x.jan)}</b></td><td>${x.color?esc(x.color):'未確認'}</td><td>${esc(x.status)}</td></tr>`).join('')+'</tbody></table></div>'}
+ else html+='<p class="empty">JANコードが見つかりませんでした。ページの仕様表や商品情報をコピーしてください。</p>';
+ html+=`<p class="note">検出した色名：${globalColors.map(esc).join(' / ')||'なし'}。色名とJANが別の行に分かれている場合は自動で紐付けず、未確認にしています。</p>`;
+ if(out.length)html+='<button class="secondary" style="margin-top:9px" onclick="applyExtracted()">抽出したJANを商品メモへ反映</button>';
+ $('extractOutput').innerHTML=html;
+}
+function applyExtracted(){
+ let text=lastExtracted.map(x=>(x.color||'色未確認')+', '+x.jan).join('\n');
+ $('colorsText').value=text;
+ $('productName').value=$('productName').value||$('nameInput').value||'';
+ $('colorsText').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function saveProduct(){
+ let name=$('productName').value.trim(),maker=$('maker').value.trim(),model=$('model').value.trim(),url=$('productUrl').value.trim(),image=$('imageUrl').value.trim(),rows=[];
+ let raw=$('colorsText').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ for(const line of raw){
+  let m=line.match(/^\s*(.*?)\s*[,，\t]\s*(\d{8}|\d{13})\s*$/);
+  if(m)rows.push({color:m[1]||'色未確認',jan:m[2]});
+  else {let j=line.match(/\b(\d{8}|\d{13})\b/);if(j)rows.push({color:'色未確認',jan:j[1]})}
+ }
+ if(!name&&!model&&!rows.length){alert('商品名・型番・JANのいずれかを入力してください');return}
+ const all=JSON.parse(localStorage.getItem('freeJanProducts')||'[]');
+ const record={id:Date.now()*1000+Math.floor(Math.random()*1000),name,maker,model,url,image,rows,when:new Date().toLocaleString('ja-JP')};
+ all.unshift(record);
+ localStorage.setItem('freeJanProducts',JSON.stringify(all));clearForm();renderProducts();
+ if(authToken){saveSharedProduct(record).then(()=>alert('端末と店舗共通データベースに保存しました')).catch(e=>alert('端末には保存しましたが、店舗共有への保存に失敗しました：'+e.message));}
+ else {alert('この端末に保存しました。店舗全員で共有するには、上部でログインしてください。');}
+}
+function clearForm(){['productName','maker','model','productUrl','colorsText','imageUrl'].forEach(k=>$(k).value='')}
+function renderProducts(){
+ const a=JSON.parse(localStorage.getItem('freeJanProducts')||'[]');
+ $('savedProducts').innerHTML=a.length?a.map(p=>`<div class="item"><div class="row" style="justify-content:space-between"><strong>${esc(p.name||'商品名未入力')} ${p.model?'（'+esc(p.model)+'）':''}</strong><button class="danger" onclick="deleteProduct(${p.id})">削除</button></div><small>${esc(p.maker)} ／ 保存：${esc(p.when)}</small>${p.url?`<p><a href="${esc(p.url)}" target="_blank" rel="noopener">商品ページを開く ↗</a></p>`:''}${p.image?`<p><a href="${esc(p.image)}" target="_blank" rel="noopener">画像を確認 ↗</a></p>`:''}<div class="cardgrid" style="margin-top:8px">${(p.rows||[]).map(r=>`<div class="colorcard"><b>${esc(r.color)}</b><p>JAN：${esc(r.jan)}</p></div>`).join('')}</div></div>`).join(''):'<p class="empty">保存した商品はありません。</p>';
+}
+async function deleteProduct(id){if(!confirm('この商品を削除しますか？'))return;let a=JSON.parse(localStorage.getItem('freeJanProducts')||'[]').filter(x=>String(x.id)!==String(id));localStorage.setItem('freeJanProducts',JSON.stringify(a));if(authToken){try{await apiRequest('/api/products/'+encodeURIComponent(id),{method:'DELETE'});}catch(e){alert('共有データベースから削除できませんでした：'+e.message)}}renderProducts()}
+function renderHistory(){let h=JSON.parse(localStorage.getItem('freeJanHistory')||'[]');$('history').innerHTML=h.length?h.map(x=>`<div class="history"><span>${esc(x.q)}<br><small>${esc(x.when)}</small></span><button class="secondary" onclick="rerun('${encodeURIComponent(x.q)}')">再検索</button></div>`).join(''):'<p class="empty">履歴はありません。</p>'}
+function rerun(v){let q=decodeURIComponent(v);setMode(isJan(q)?'jan':'name');if(mode==='jan')$('janInput').value=q;else $('nameInput').value=q;makeSearches()}
+function clearHistory(){localStorage.removeItem('freeJanHistory');renderHistory()}
+function download(name,content,type){let b=new Blob([content],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function exportCSV(){let a=JSON.parse(localStorage.getItem('freeJanProducts')||'[]');if(!a.length){alert('保存商品がありません');return}let rows=[['商品名','メーカー','型番','色','JAN','商品URL','画像URL']];for(const p of a){if(p.rows?.length)for(const r of p.rows)rows.push([p.name,p.maker,p.model,r.color,r.jan,p.url,p.image]);else rows.push([p.name,p.maker,p.model,'','','',p.image])}let csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('kaden_jan_color.csv',csv,'text/csv;charset=utf-8')}
+function exportJSON(){let a=JSON.parse(localStorage.getItem('freeJanProducts')||'[]');download('kaden_jan_backup.json',JSON.stringify(a,null,2),'application/json')}
+
+function setScanStatus(message){const el=$('scanStatus');if(el)el.textContent=message}
+function loadScannerLibrary(){
+ return new Promise((resolve,reject)=>{
+  if(window.Html5Qrcode){resolve();return}
+  const old=document.querySelector('script[data-scanner-lib="1"]');
+  if(old){old.addEventListener('load',()=>resolve(),{once:true});old.addEventListener('error',()=>reject(new Error('バーコード読み取りライブラリを読み込めませんでした。通信状態を確認してください。')),{once:true});return}
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+  s.dataset.scannerLib='1';
+  s.onload=()=>window.Html5Qrcode?resolve():reject(new Error('読み取りライブラリを初期化できませんでした。'));
+  s.onerror=()=>reject(new Error('読み取りライブラリを読み込めませんでした。インターネット接続を確認してください。'));
+  document.head.appendChild(s);
+ });
+}
+async function startCameraScan(){
+ $('scanPanel').classList.remove('hidden');
+ setScanStatus('カメラを準備しています…');
+ if(!window.isSecureContext && location.protocol!=='file:'){
+  setScanStatus('カメラを使うにはHTTPSで開いてください。ダウンロードしたファイルでは「写真から読み取る」を利用できます。');
+  return;
+ }
+ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+  setScanStatus('このブラウザでは直接カメラを起動できません。「写真から読み取る」をお試しください。');
+  return;
+ }
+ try{
+  await loadScannerLibrary();
+  if(cameraRunning)await stopCameraScan();
+  $('reader').innerHTML='';
+  janScanner=new Html5Qrcode('reader',{verbose:false});
+  const formats=[];
+  if(window.Html5QrcodeSupportedFormats){
+   formats.push(Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8);
+  }
+  const config={fps:12,qrbox:(w,h)=>({width:Math.max(220,Math.floor(w*.88)),height:Math.min(145,Math.max(85,Math.floor(h*.34)))}),aspectRatio:1.6};
+  if(formats.length)config.formatsToSupport=formats;
+  await janScanner.start({facingMode:'environment'},config,onJanScanSuccess,()=>{});
+  cameraRunning=true;
+  setScanStatus('バーコードを画面中央の枠に合わせてください。読み取ると自動で検索欄に入ります。');
+ }catch(e){
+  cameraRunning=false;
+  const msg=String(e&&e.message||e);
+  if(/Permission|NotAllowed|denied/i.test(msg))setScanStatus('カメラの使用が許可されませんでした。ブラウザの設定でカメラを許可してください。');
+  else if(/NotFound|Requested device/i.test(msg))setScanStatus('利用できるカメラが見つかりませんでした。「写真から読み取る」をお試しください。');
+  else setScanStatus('カメラを起動できませんでした：'+msg+'。写真からの読み取りも利用できます。');
+  try{if(janScanner)await janScanner.clear()}catch(_){}
+  janScanner=null;
+ }
+}
+async function stopCameraScan(){
+ if(janScanner){
+  try{if(cameraRunning)await janScanner.stop()}catch(_){}
+  try{await janScanner.clear()}catch(_){}
+ }
+ janScanner=null;cameraRunning=false;scanLocked=false;
+ if($('reader'))$('reader').innerHTML='';
+ if($('scanPanel'))$('scanPanel').classList.add('hidden');
+}
+async function onJanScanSuccess(decodedText){
+ if(scanLocked)return;
+ const value=String(decodedText||'').replace(/\D/g,'');
+ if(!/^(?:\d{8}|\d{13})$/.test(value)){
+  setScanStatus('JAN（8桁または13桁）として読み取れませんでした。もう一度合わせてください。');
+  return;
+ }
+ scanLocked=true;
+ setMode('jan');$('janInput').value=value;
+ setScanStatus('読み取り成功：'+value);
+ try{if(janScanner&&cameraRunning)await janScanner.stop()}catch(_){}
+ cameraRunning=false;
+ try{if(janScanner)await janScanner.clear()}catch(_){}
+ janScanner=null;
+ setTimeout(()=>{
+  $('scanPanel').classList.add('hidden');
+  makeSearches();
+ },450);
+}
+async function scanBarcodeImage(file){
+ if(!file)return;
+ $('scanPanel').classList.remove('hidden');
+ setScanStatus('画像からJANコードを解析しています…');
+ try{
+  await loadScannerLibrary();
+  if(cameraRunning)await stopCameraScan();
+  $('reader').innerHTML='';
+  janScanner=new Html5Qrcode('reader',{verbose:false});
+  const decoded=await janScanner.scanFile(file,true);
+  const value=String(decoded||'').replace(/\D/g,'');
+  try{await janScanner.clear()}catch(_){}
+  janScanner=null;
+  if(!/^(?:\d{8}|\d{13})$/.test(value)){
+   setScanStatus('JANコードを認識できませんでした。バーコード全体にピントを合わせて撮影してください。');
+   return;
+  }
+  await onJanScanSuccess(value);
+ }catch(e){
+  try{if(janScanner)await janScanner.clear()}catch(_){}
+  janScanner=null;
+  setScanStatus('画像を読み取れませんでした。バーコードを正面から大きく撮影して再試行してください。');
+ }
+}
+
+
+function fillCompareFromForm(){
+ const name=[$('maker').value.trim(),$('productName').value.trim(),$('model').value.trim()].filter(Boolean).join(' ');
+ const spec=$('colorsText').value.trim()+( $('productUrl').value.trim()?'\nURL: '+$('productUrl').value.trim():'');
+ $('compareAName').value=name||$('nameInput').value.trim()||'';
+ $('compareASpec').value=spec;
+ $('compareAName').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function normalizeCompareText(s){
+ return String(s||'').normalize('NFKC').toLowerCase()
+  .replace(/[‐‑‒–—―ー]/g,'-')
+  .replace(/[\s　]+/g,' ')
+  .trim();
+}
+function tokenizeCompare(s){
+ const stop=new Set(['株式会社','有限会社','メーカー','モデル','商品','シリーズ','カラー','色','家電','新型','旧型','対応','専用']);
+ return normalizeCompareText(s).replace(/[^\p{L}\p{N}]+/gu,' ').split(/\s+/).filter(x=>x.length>1&&!stop.has(x));
+}
+function commonPrefixLength(a,b){let i=0;while(i<Math.min(a.length,b.length)&&a[i]===b[i])i++;return i}
+function levenshtein(a,b){
+ const dp=Array.from({length:b.length+1},(_,i)=>[i]);
+ for(let j=0;j<=a.length;j++)dp[0][j]=j;
+ for(let i=1;i<=b.length;i++)for(let j=1;j<=a.length;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(b[i-1]===a[j-1]?0:1));
+ return dp[b.length][a.length];
+}
+function extractModelCodes(s){
+ const matches=String(s||'').toUpperCase().match(/[A-Z]{1,6}[- ]?\d{2,}[A-Z0-9-]*/g)||[];
+ return [...new Set(matches.map(x=>x.replace(/[\s]/g,'')))];
+}
+function extractJanCodes(s){return [...new Set((String(s||'').match(/(?:^|[^\d])(\d{13}|\d{8})(?!\d)/g)||[]).map(x=>x.replace(/\D/g,''))) ]}
+function extractSpecs(s){
+ const patterns=[
+  /\b\d+(?:\.\d+)?\s?(?:L|リットル|kg|㎏|g|GB|TB|インチ|型|W|ワット|V|ボルト|mL|ml|cm|mm|畳|枚|回転\/分|rpm)\b/gi,
+  /\b(?:4K|8K|OLED|有機EL|mini\s?LED|液晶|Bluetooth|Wi-?Fi|USB-C|Type-C|HDR|HEPA|DCモーター|AI)\b/gi,
+  /(?:右開き|左開き|観音開き|ドラム式|縦型|コードレス|紙パック式|サイクロン式|海外仕様|国内仕様)/g
+ ];
+ let vals=[];for(const p of patterns)vals.push(...(String(s||'').match(p)||[]).map(x=>x.trim()));
+ return [...new Set(vals.map(x=>x.toLowerCase()))];
+}
+function runSimilarityCheck(){
+ const aName=$('compareAName').value.trim(),aSpec=$('compareASpec').value.trim(),bText=$('compareBText').value.trim();
+ if(!aName||!bText){alert('商品Aと商品Bの情報を入力してください');return}
+ const aAll=aName+'\n'+aSpec,bAll=bText;
+ const aTokens=new Set(tokenizeCompare(aAll)),bTokens=new Set(tokenizeCompare(bAll));
+ const overlap=[...aTokens].filter(x=>bTokens.has(x));
+ const union=new Set([...aTokens,...bTokens]);
+ const jaccard=union.size?overlap.length/union.size:0;
+ const aModels=extractModelCodes(aAll),bModels=extractModelCodes(bAll);
+ const aJans=extractJanCodes(aAll),bJans=extractJanCodes(bAll);
+ const aSpecs=extractSpecs(aAll),bSpecs=extractSpecs(bAll);
+ const aColors=detectColors(aAll),bColors=detectColors(bAll);
+ const signals=[],warnings=[];
+ if(aModels.length&&bModels.length){
+  let exact=aModels.some(x=>bModels.includes(x));
+  let near=aModels.some(x=>bModels.some(y=>x!==y&&(commonPrefixLength(x,y)>=Math.min(4,Math.min(x.length,y.length))||levenshtein(x,y)<=2)));
+  if(exact)signals.push('型番の完全一致候補が見つかりました。色・販路・セット構成などの枝番を確認してください。');
+  else if(near)signals.push('型番の先頭部分が近い、または編集距離が小さい候補があります。同シリーズの別モデルの可能性があります。');
+  else warnings.push('抽出できた型番は一致しません。型番を含む公式仕様表で差分を確認してください。');
+ }else warnings.push('片方または両方の型番を十分に抽出できません。型番の手入力を推奨します。');
+ if(jaccard>=0.45)signals.push('商品名・説明文の単語が比較的多く共通しています（文字列ベースの類似度 '+Math.round(jaccard*100)+'%）。');
+ else if(jaccard>=0.2)signals.push('商品名・説明文に一部共通点があります（文字列ベースの類似度 '+Math.round(jaccard*100)+'%）。');
+ else warnings.push('商品名・説明文の共通語は少なめです。別カテゴリ・別モデルの可能性もあります。');
+ if(aJans.length&&bJans.length){
+  const shared=aJans.filter(x=>bJans.includes(x));
+  if(shared.length)signals.push('同じJANコードが両方の入力に含まれています：'+shared.join(' / '));
+  else warnings.push('JANコードが異なります。外観が似ていても別商品・色違い・容量違い・販売セット違いの可能性があります。');
+ }else warnings.push('JANコードを両方から確認できません。商品ラベルやメーカー公式情報で照合してください。');
+ const specDiff=aSpecs.filter(x=>!bSpecs.includes(x)),specCommon=aSpecs.filter(x=>bSpecs.includes(x)),specBOnly=bSpecs.filter(x=>!aSpecs.includes(x));
+ if(specDiff.length||specBOnly.length)warnings.push('仕様キーワードに差があります。Aのみ：'+(specDiff.join('、')||'なし')+'。Bのみ：'+(specBOnly.join('、')||'なし')+'。数値・単位・機能を公式仕様で比較してください。');
+ if(aColors.length||bColors.length){
+  if(aColors.join('|')!==bColors.join('|'))warnings.push('色名候補が異なります。色違いの可能性はありますが、色名だけで同一シリーズとは判断できません。');
+ }
+ const cautionTerms=[
+  ['アクセサリー・消耗品',['交換用','替刃','替えブラシ','フィルター','カートリッジ','リモコン','専用ケース','アダプター','アクセサリー','消耗品'],'本体ではなく交換部品・付属品ではないか確認'],
+  ['対応品・互換品',['対応','互換','for ','専用','適合'],'純正本体ではなく対応アクセサリー・互換品ではないか確認'],
+  ['セット・付属構成',['セット','2個組','2本組','まとめ買い','本体+','本体＋','付属'],'本体単品とセット品でJANが異なる可能性を確認'],
+  ['中古・再生品',['中古','整備済','再生品','アウトレット','展示品'],'新品・中古・整備済みの区分を確認'],
+  ['海外仕様・電源',['海外仕様','並行輸入','海外モデル','100-240v','110v','220v','50hz','60hz'],'電圧・周波数・プラグ・保証・メニュー言語を確認'],
+  ['左右・設置条件',['右開き','左開き','壁掛け','標準設置','大型設置','排水方向'],'開閉方向・設置寸法・配管や排水条件を確認'],
+  ['世代・年式',['2023','2024','2025','2026','旧型','新型','後継','前モデル'],'発売年・世代・後継機かどうかを確認']
+ ];
+ let termHits=[];
+ for(const [label,terms,msg] of cautionTerms){let found=terms.filter(t=>bAll.toLowerCase().includes(t.toLowerCase()));if(found.length)termHits.push({label,found,msg})}
+ const notes=[
+ '同じシリーズ名でも容量・サイズ・発売年・機能が違う場合があります。',
+ '型番の末尾1～数文字は色・販路・セット構成・地域仕様を表す場合があります。メーカーの型番体系を確認してください。',
+ 'JANが違う場合は、色違いだけでなく仕様・同梱品・販売単位が違う可能性があります。',
+ '販売店独自の商品名や表記ゆれだけでは同一商品と確定できません。'
+ ];
+ let html='<div class="notice green"><b>チェック結果</b><br>文字列ベース類似度：'+Math.round(jaccard*100)+'%（商品同一性の確率ではありません）</div>';
+ if(signals.length)html+='<h3 style="margin-top:13px">共通点・似ているサイン</h3><ul>'+signals.map(x=>'<li class="note">'+esc(x)+'</li>').join('')+'</ul>';
+ if(warnings.length)html+='<h3 style="margin-top:13px">確認が必要な点</h3><ul>'+warnings.map(x=>'<li class="note">'+esc(x)+'</li>').join('')+'</ul>';
+ if(termHits.length)html+='<h3 style="margin-top:13px">商品取り違えの注意ワード</h3>'+termHits.map(x=>'<div class="notice yellow"><b>'+esc(x.label)+'</b><br>検出語：'+esc(x.found.join('、'))+'<br>'+esc(x.msg)+'</div>').join('');
+ html+='<h3 style="margin-top:13px">店頭・登録前の確認リスト</h3><ul>'+notes.map(x=>'<li class="note">'+esc(x)+'</li>').join('')+'</ul>';
+ html+='<div class="notice yellow">この結果は候補抽出です。販売・発注・在庫登録前は、メーカー公式仕様・商品本体ラベル・外箱JANの3点を優先して確認してください。</div>';
+ $('similarityOutput').innerHTML=html;
+}
+
+function fillFeatureAFromForm(){
+ const title=[$('maker').value.trim(),$('productName').value.trim(),$('model').value.trim()].filter(Boolean).join(' ');
+ const data=$('colorsText').value.trim();
+ $('featureAName').value=title||$('nameInput').value.trim();
+ $('featureAText').value=data;
+ $('featureAName').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function findModelLabels(s){
+ const matches=String(s||'').toUpperCase().match(/[A-Z]{1,6}[- ]?\d{2,}[A-Z0-9-]*/g)||[];
+ return [...new Set(matches.map(x=>x.replace(/\s/g,'')))];
+}
+function findReleaseYears(s){
+ const t=String(s||'');
+ const found=new Set();
+ for(const m of t.matchAll(/(?:発売|発表|登場|製造|年式|モデル)\s*(?:年)?\s*[:：はが約]?\s*(20\d{2})\s*年?/g))found.add(Number(m[1]));
+ for(const m of t.matchAll(/(20\d{2})\s*年\s*(?:発売|モデル|製|式|登場|発表)/g))found.add(Number(m[1]));
+ return [...found].sort((a,b)=>a-b);
+}
+function findGradeTerms(s){
+ const terms=['エントリー','ベーシック','スタンダード','標準モデル','プレミアム','ハイグレード','上位モデル','最上位モデル','フラッグシップ','Pro','Plus','Max','Ultra','Lite','Neo'];
+ return [...new Set(terms.filter(x=>new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(String(s||''))))];
+}
+function extractCompareFacts(s){
+ const text=String(s||''), lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean), facts={};
+ const rules=[
+  ['容量',/(?:定格内容積|庫内容量|内容積|洗濯容量|乾燥容量|冷凍室容量|冷蔵室容量|容量)\s*[:：は約]?\s*([\d.]+)\s*(L|リットル|kg|キログラム|mL|ml)/i],
+  ['幅',/(?:本体)?幅\s*[:：は約]?\s*([\d.]+)\s*(mm|cm)/i],
+  ['高さ',/(?:本体)?高さ\s*[:：は約]?\s*([\d.]+)\s*(mm|cm)/i],
+  ['奥行',/(?:本体)?奥行(?:き)?\s*[:：は約]?\s*([\d.]+)\s*(mm|cm)/i],
+  ['重量',/(?:本体)?(?:質量|重量)\s*[:：は約]?\s*([\d.]+)\s*(kg|g)/i],
+  ['消費電力',/(?:定格)?消費電力\s*[:：は約]?\s*([\d.]+)\s*(W|kW)/i],
+  ['運転音',/(?:運転音|騒音値|音圧レベル)\s*[:：は約]?\s*([\d.]+)\s*(dB|db)/i],
+  ['風量',/(?:最大)?風量\s*[:：は約]?\s*([\d.]+)\s*(m[³3]\/分|m[³3]\/min)/i],
+  ['洗浄・加湿量',/(?:加湿量|洗浄量|吐出量)\s*[:：は約]?\s*([\d.]+)\s*(mL\/h|ml\/h|L\/h)/i],
+  ['画面サイズ',/(?:画面サイズ|パネルサイズ)\s*[:：は約]?\s*([\d.]+)\s*(V型|型|インチ)/i],
+  ['対応畳数',/(?:適用畳数|対応畳数|目安畳数)\s*[:：は約]?\s*([\d.]+)\s*(畳)/i],
+  ['連続使用時間',/(?:連続使用時間|連続運転時間)\s*[:：は約]?\s*([\d.]+)\s*(時間|分|h)/i],
+  ['充電時間',/充電時間\s*[:：は約]?\s*([\d.]+)\s*(時間|分|h)/i],
+  ['洗濯回数',/(?:標準使用水量|使用水量)\s*[:：は約]?\s*([\d.]+)\s*(L|リットル)/i]
+ ];
+ for(const line of lines){
+  for(const [label,re] of rules){
+   const m=line.match(re);
+   if(m){
+    const value=m[1]+' '+m[2];
+    (facts[label]??=[]).push(value);
+   }
+  }
+ }
+ return facts;
+}
+const FEATURE_GROUPS=[
+ ['映像・表示',['有機EL','OLED','QD-OLED','mini LED','Mini LED','QLED','量子ドット','4K','8K','HDR10+','Dolby Vision','120Hz','144Hz','倍速','ローカルディミング','直下型LED']],
+ ['音響',['Dolby Atmos','Dolby Audio','DTS','サブウーファー','ハイレゾ','空間オーディオ']],
+ ['ネット・接続',['Wi-Fi','無線LAN','Bluetooth','AirPlay','Chromecast','HDMI 2.1','USB-C','アプリ連携','スマホ連携']],
+ ['AI・自動制御',['AI自動','AIセンサー','AIエージェント','自動運転','自動調整','人感センサー','温度センサー','湿度センサー','音声操作','音声アシスタント']],
+ ['省エネ・電源',['インバーター','省エネ','エコモード','節電','待機電力','高効率モーター']],
+ ['清掃・お手入れ',['自動洗浄','セルフクリーニング','フィルター自動掃除','内部クリーン','自動お手入れ','水洗い対応','ダスト自動収集','紙パック不要']],
+ ['冷蔵庫',['自動製氷','急速冷凍','急速冷蔵','真空チルド','鮮度保持','野菜室','独立製氷','霜取り不要','タッチオープン']],
+ ['洗濯機',['ドラム式','ヒートポンプ乾燥','自動投入','液体洗剤自動投入','温水洗浄','温水機能','槽洗浄','乾燥機能','洗剤自動計量','乾燥フィルター自動掃除']],
+ ['エアコン・空調',['空気清浄','換気機能','加湿機能','除湿機能','再熱除湿','フィルター自動お掃除','人感気流','気流制御','PM2.5','脱臭']],
+ ['掃除機',['サイクロン','紙パック式','HEPA','からみ防止','毛絡み防止','自動ゴミ収集','水拭き','レーザーセンサー','ゴミ検知','自走式']],
+ ['美容・健康',['高浸透','ナノイー','マイナスイオン','プラズマクラスター','スカルプモード','温冷リズム','センシング','肌センサー','EMS','温感機能']],
+ ['調理家電',['スチーム','過熱水蒸気','圧力IH','可変圧力','自動メニュー','低温調理','うまみ制御','赤外線センサー','温度センサー','両面焼き']]
+];
+function findFeatures(s){
+ const t=String(s||'').toLowerCase(), found=[];
+ for(const [group,terms] of FEATURE_GROUPS){
+  const hits=terms.filter(term=>t.includes(term.toLowerCase()));
+  if(hits.length)found.push({group,terms:hits});
+ }
+ return found;
+}
+function featureSet(features){return new Set(features.flatMap(x=>x.terms.map(t=>t.toLowerCase())))}
+function renderFeatureRows(aFacts,bFacts){
+ const keys=[...new Set([...Object.keys(aFacts),...Object.keys(bFacts)])];
+ if(!keys.length)return '<p class="note">比較可能な数値仕様を検出できませんでした。仕様表を項目名と数値が同じ行にある形で貼り付けてください。</p>';
+ return '<div class="tablewrap"><table><thead><tr><th>仕様項目</th><th>商品A</th><th>商品B</th><th>差分</th></tr></thead><tbody>'+
+ keys.map(k=>{
+  const a=(aFacts[k]||[]).join(' / ')||'記載を確認できず',b=(bFacts[k]||[]).join(' / ')||'記載を確認できず';
+  const diff=a===b?'入力文内で同じ':(aFacts[k]&&bFacts[k]?'数値・単位を確認':'片方のみ記載');
+  return `<tr><th>${esc(k)}</th><td>${esc(a)}</td><td>${esc(b)}</td><td>${esc(diff)}</td></tr>`;
+ }).join('')+'</tbody></table></div>';
+}
+function runFeatureComparison(){
+ const aName=$('featureAName').value.trim(),aText=$('featureAText').value.trim(),bName=$('featureBName').value.trim(),bText=$('featureBText').value.trim();
+ if(!aName||!bName||!aText||!bText){alert('商品A・商品Bそれぞれの商品名と仕様情報を入力してください');return}
+ const aAll=aName+'\n'+aText,bAll=bName+'\n'+bText;
+ const aYears=findReleaseYears(aAll),bYears=findReleaseYears(bAll);
+ const aModels=findModelLabels(aAll),bModels=findModelLabels(bAll);
+ const aGrades=findGradeTerms(aAll),bGrades=findGradeTerms(bAll);
+ const aJans=extractJanCodes(aAll),bJans=extractJanCodes(bAll);
+ const aFacts=extractCompareFacts(aText),bFacts=extractCompareFacts(bText);
+ const aFeatures=findFeatures(aText),bFeatures=findFeatures(bText);
+ const aSet=featureSet(aFeatures),bSet=featureSet(bFeatures);
+ const common=[...aSet].filter(x=>bSet.has(x));
+ const aOnly=[...aSet].filter(x=>!bSet.has(x));
+ const bOnly=[...bSet].filter(x=>!aSet.has(x));
+ let relation='新旧関係は判断できません';
+ if(aYears.length&&bYears.length){
+  const ay=Math.max(...aYears),by=Math.max(...bYears);
+  if(ay<by)relation=`入力文に記載された年は商品Bの方が新しい（A：${ay}年 / B：${by}年）。ただし、BがAの正式な後継機かは未確認です。`;
+  else if(ay>by)relation=`入力文に記載された年は商品Aの方が新しい（A：${ay}年 / B：${by}年）。ただし、発売年の記載種別が同じか確認してください。`;
+  else relation=`両方とも${ay}年の記載があります。発売月・世代・型番を追加確認してください。`;
+ }else if(/後継|新型|新モデル|後継機/.test(bAll)&&/旧型|旧モデル|従来機|前モデル/.test(aAll))relation='商品Bを新型、商品Aを旧型とする表現が商品B・Aの入力文にあります。メーカーの正式な後継関係は確認してください。';
+ const aGradeText=aGrades.length?aGrades.join('、'):'明確なグレード表記を検出できず';
+ const bGradeText=bGrades.length?bGrades.join('、'):'明確なグレード表記を検出できず';
+ let gradeAdvice='グレードの上下関係は確認できません。シリーズ内の位置づけや価格だけでなく、搭載機能・基本性能・付属品を比較してください。';
+ if(aGrades.length||bGrades.length)gradeAdvice='グレードを示す表現候補は検出しましたが、メーカー内での正式な上下関係は未確認です。機能差・性能差と照合してください。';
+ let html='<div class="notice green"><b>比較結果</b><br>'+esc(relation)+'</div>';
+ html+='<h3 style="margin-top:14px">旧型・新型の手がかり</h3><p class="note">商品Aの年式候補：'+esc(aYears.join('、')||'未検出')+' ／ 商品Bの年式候補：'+esc(bYears.join('、')||'未検出')+'</p>';
+ html+='<p class="note">商品Aの型番候補：'+esc(aModels.join('、')||'未検出')+'<br>商品Bの型番候補：'+esc(bModels.join('、')||'未検出')+'</p>';
+ html+='<h3 style="margin-top:14px">グレードの手がかり</h3><p class="note">商品A：'+esc(aGradeText)+'<br>商品B：'+esc(bGradeText)+'<br>'+esc(gradeAdvice)+'</p>';
+ html+='<h3 style="margin-top:14px">数値仕様の比較</h3>'+renderFeatureRows(aFacts,bFacts);
+ html+='<h3 style="margin-top:14px">搭載機能の比較</h3>';
+ if(common.length||aOnly.length||bOnly.length){
+  html+='<div class="tablewrap"><table><thead><tr><th>比較</th><th>機能名</th></tr></thead><tbody>';
+  if(common.length)html+=`<tr><th>両方の入力文で確認</th><td>${esc(common.join('、'))}</td></tr>`;
+  if(aOnly.length)html+=`<tr><th>商品Aの入力文のみ</th><td>${esc(aOnly.join('、'))}</td></tr>`;
+  if(bOnly.length)html+=`<tr><th>商品Bの入力文のみ</th><td>${esc(bOnly.join('、'))}</td></tr>`;
+  html+='</tbody></table></div>';
+ }else html+='<p class="note">対応する機能キーワードを検出できませんでした。メーカーの機能一覧を貼り付けてください。</p>';
+ html+='<h3 style="margin-top:14px">JANコードの照合</h3><p class="note">商品A：'+esc(aJans.join('、')||'未検出')+'<br>商品B：'+esc(bJans.join('、')||'未検出')+'</p>';
+ if(aJans.length&&bJans.length){
+  const same=aJans.filter(x=>bJans.includes(x));
+  html+=same.length?'<div class="notice green">共通JANが見つかりました：'+esc(same.join('、'))+'。商品名・仕様・販売単位も照合してください。</div>':'<div class="notice yellow">JANコードは一致しません。色違い・仕様違い・セット品・販売単位違いなどの可能性を確認してください。</div>';
+ }
+ html+='<div class="notice yellow">注意：機能一覧に見つからないことは、その機能が非搭載である証拠ではありません。入力したメーカー資料の範囲での比較です。最終的な新旧・グレード・機能差はメーカー公式の仕様表・取扱説明書で確認してください。</div>';
+ $('featureCompareOutput').innerHTML=html;
+ $('featureCompareOutput').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function buildFeaturePrompt(){
+ const a=$('featureAName').value.trim(),at=$('featureAText').value.trim(),b=$('featureBName').value.trim(),bt=$('featureBText').value.trim();
+ return `あなたは家電量販店の販売員を支援する商品比較アシスタントです。以下の2商品について、メーカー資料に記載された情報だけを根拠に比較してください。\n\n商品A：${a}\n商品Aの仕様・機能：\n${at}\n\n商品B：${b}\n商品Bの仕様・機能：\n${bt}\n\n次の順にまとめてください。\n1. 旧型・新型の関係（発売年と正式な後継関係を区別）\n2. グレード・シリーズ内の位置づけ\n3. 基本性能・数値仕様の差\n4. 搭載機能の差（Aのみ、Bのみ、共通）\n5. どのような使い方なら差が重要か\n6. 接客で説明する際の要点と、断定前に確認すべきこと\n資料にない内容を推測で補わず、不明と明記してください。型番の数字だけから新旧・性能の上下を断定しないでください。`;
+}
+async function copyFeaturePrompt(){
+ const prompt=buildFeaturePrompt();
+ if(!$('featureAName').value.trim()||!$('featureAText').value.trim()||!$('featureBName').value.trim()||!$('featureBText').value.trim()){alert('商品A・商品Bの情報を入力してください');return}
+ try{await navigator.clipboard.writeText(prompt);window.open('https://chatgpt.com/','_blank','noopener');alert('比較用の文章をコピーしました。ChatGPTに貼り付けてください。')}
+ catch(e){$('featureCompareOutput').innerHTML='<label>AI比較用の文章</label><textarea id="featurePromptFallback" style="min-height:240px"></textarea><p class="note">自動コピーできませんでした。文章を選択してコピーしてください。</p>';$('featurePromptFallback').value=prompt}
+}
+
+function buildAiPrompt(){
+ const a=$('compareAName').value.trim(),as=$('compareASpec').value.trim(),b=$('compareBText').value.trim();
+ return `あなたは家電量販店の商品照合を支援するアシスタントです。次の2商品が同一商品、色違い、同シリーズの別モデル、容量・サイズ違い、付属品・消耗品、セット品、海外仕様のどれに当たる可能性があるか整理してください。\n\n商品A：${a}\n商品Aの仕様・JAN：${as}\n\n商品Bの情報：\n${b}\n\n次の形式で回答してください。\n1. 同一商品と考えられる根拠・反証\n2. 型番・JAN・色・容量・サイズ・年式・付属品の差\n3. 取り違えやすい点と、確認すべき仕様\n4. メーカー公式情報で確認すべき項目\n5. 現時点の結論（同一と断定せず、確度と不足情報を明記）\n不明な情報は推測で補わず「確認できない」と書いてください。`;
+}
+async function copyAiPrompt(){
+ const prompt=buildAiPrompt();
+ if(!$('compareAName').value.trim()||!$('compareBText').value.trim()){alert('商品Aと商品Bを入力してください');return}
+ try{
+  await navigator.clipboard.writeText(prompt);
+  window.open('https://chatgpt.com/','_blank','noopener');
+  alert('相談用の文章をコピーしました。ChatGPTを開いて貼り付けてください。');
+ }catch(e){
+  $('similarityOutput').innerHTML='<label>ChatGPTに貼り付ける文章</label><textarea id="promptFallback" style="min-height:230px"></textarea><div class="notice yellow">自動コピーできませんでした。文章を選択してコピーしてください。</div>';
+  $('promptFallback').value=prompt;
+ }
+}
+
+
+// ---- Store-wide shared data and Gemini API integration ----
+let authToken = localStorage.getItem('kadenStoreToken') || '';
+function setStoreStatus(online, message){
+  const dot=$('storeStatusDot'), label=$('storeStatusText');
+  if(dot)dot.classList.toggle('online',!!online);
+  if(label)label.textContent=message;
+}
+async function apiRequest(path, options={}){
+  const headers={...(options.headers||{})};
+  if(authToken)headers.Authorization='Bearer '+authToken;
+  if(options.body && !headers['Content-Type'])headers['Content-Type']='application/json';
+  const res=await fetch(path,{...options,headers});
+  let data={};try{data=await res.json()}catch(e){}
+  if(!res.ok)throw new Error(data.error||('通信エラー ('+res.status+')'));
+  return data;
+}
+async function loginStore(){
+  const pass=$('storePasscode').value.trim();
+  if(!pass){alert('店舗共通パスコードを入力してください');return}
+  try{
+    const result=await apiRequest('/api/login',{method:'POST',body:JSON.stringify({passcode:pass})});
+    authToken=result.token;localStorage.setItem('kadenStoreToken',authToken);$('storePasscode').value='';
+    setStoreStatus(true,'ログイン済み：店舗共通データベースに接続中');
+    await syncProductsWithStore();
+    $('aiMeta').textContent='Gemini 3.8 Flash 接続準備完了。AI分析は無料枠の利用制限内で動作します。';
+    alert('ログインしました。店舗の商品データを同期しました。');
+  }catch(e){setStoreStatus(false,'接続できません：'+e.message);alert('ログインできませんでした。パスコードまたはサーバー設定を確認してください。');}
+}
+function logoutStore(){authToken='';localStorage.removeItem('kadenStoreToken');setStoreStatus(false,'ログアウト中：この端末内だけに保存されます');$('aiMeta').textContent='AI分析はログイン後に利用できます。';}
+async function syncProductsWithStore(){
+  // Upload only never-synced local items once. Then treat the shared database as canonical.
+  const local=JSON.parse(localStorage.getItem('freeJanProducts')||'[]');
+  const synced=new Set(JSON.parse(localStorage.getItem('kadenSyncedProductIds')||'[]').map(String));
+  for(const p of local){
+    if(synced.has(String(p.id)))continue;
+    try{await apiRequest('/api/products',{method:'POST',body:JSON.stringify(p)});synced.add(String(p.id));}
+    catch(e){console.warn('local product sync skipped',e.message)}
+  }
+  localStorage.setItem('kadenSyncedProductIds',JSON.stringify([...synced]));
+  const data=await apiRequest('/api/products');
+  const shared=(data.products||[]).sort((a,b)=>String(b.when||'').localeCompare(String(a.when||'')));
+  for(const p of shared)synced.add(String(p.id));
+  localStorage.setItem('kadenSyncedProductIds',JSON.stringify([...synced]));
+  localStorage.setItem('freeJanProducts',JSON.stringify(shared));renderProducts();
+  setStoreStatus(true,'ログイン済み：共有商品 '+shared.length+' 件（全スタッフ共通）');
+}
+async function saveSharedProduct(record){const result=await apiRequest('/api/products',{method:'POST',body:JSON.stringify(record)});const synced=new Set(JSON.parse(localStorage.getItem('kadenSyncedProductIds')||'[]').map(String));synced.add(String(record.id));localStorage.setItem('kadenSyncedProductIds',JSON.stringify([...synced]));return result;}
+
+function copySearchTextToAi(){
+  $('aiSourceA').value=$('sourceText').value.trim();
+  if(!$('aiProductA').value.trim())$('aiProductA').value=$('nameInput').value.trim()||$('janInput').value.trim();
+  $('geminiPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function copyCompareToAi(){
+  $('aiProductA').value=$('featureAName').value.trim();$('aiSourceA').value=$('featureAText').value.trim();
+  $('aiProductB').value=$('featureBName').value.trim();$('aiSourceB').value=$('featureBText').value.trim();
+  $('aiTask').value='compare';$('geminiPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function buildGeminiPrompt(){
+  const task=$('aiTask').value;
+  const a=$('aiProductA').value.trim(),as=$('aiSourceA').value.trim();
+  const b=$('aiProductB').value.trim(),bs=$('aiSourceB').value.trim();
+  const need=$('aiCustomerNeed').value.trim(),question=$('aiQuestion').value.trim();
+  const labels={product:'商品情報の整理・JAN取り違えチェック',compare:'2商品の詳細比較',sales:'接客トーク・おすすめ理由の作成'};
+  return `あなたは日本の家電量販店スタッフを支援する商品確認アシスタントです。\nタスク：${labels[task]}\n\n【商品A】\n商品名・型番・JAN：${a||'未入力'}\n商品情報・メーカー資料：\n${as||'未入力'}\n\n【商品B】\n商品名・型番・JAN：${b||'未入力'}\n商品情報・メーカー資料：\n${bs||'未入力'}\n\n【お客様の用途・希望】\n${need||'未入力'}\n\n【追加質問】\n${question||'特になし'}\n\n必ず次のルールを守ってください。\n1. 入力された資料にない仕様、発売日、JAN、カラー、価格、機能を創作しない。\n2. 確認済みの事実・推定・不明点を明確に分ける。\n3. 旧型/新型や上位/下位の関係はメーカーの明記がない限り断定しない。\n4. JANが異なる場合は色違いだけでなく、セット品・付属品・容量違い・販売単位違いの可能性を整理する。\n5. 商品比較では、性能、寸法、重量、容量、消費電力、機能、付属品、発売時期を項目別に比較する。情報不足の項目は「資料に記載なし」とする。\n6. 接客用の説明は誇張せず、誤認を招く表現を避ける。\n7. 回答の最後に、接客前にメーカー公式情報で再確認すべき項目を列挙する。\n\n日本語で、見出しと箇条書きを使い、店舗スタッフがすぐ使える形で回答してください。`;
+}
+async function runGemini(){
+  if(!authToken){alert('先に上部の店舗共通ログインを行ってください');return}
+  const prompt=buildGeminiPrompt();
+  if(!$('aiProductA').value.trim()&&!$('aiSourceA').value.trim()){alert('商品名・JANまたは商品情報を入力してください');return}
+  const btn=$('aiRunButton'),out=$('aiResult'),meta=$('aiMeta');
+  btn.disabled=true;btn.textContent='Geminiが分析中…';out.classList.remove('hidden');out.textContent='メーカー資料の記載内容を整理しています。';meta.textContent='無料枠の利用上限に達している場合は時間をおいて再実行してください。';
+  try{
+    const data=await apiRequest('/api/analyze',{method:'POST',body:JSON.stringify({prompt})});
+    out.textContent=data.text||'回答を取得できませんでした。';
+    meta.textContent='Gemini 3.8 Flash ・ '+(data.cached?'保存済みの分析結果を再利用':'新規AI分析')+(data.remaining!=null?' ・ 本日の店舗残り利用枠（アプリ設定上）：'+data.remaining+'回':'');
+  }catch(e){out.textContent='AI分析に失敗しました。\n'+e.message;meta.textContent='Gemini無料枠の制限、APIキー、サーバー設定を確認してください。';}
+  finally{btn.disabled=false;btn.textContent='Geminiで分析する';}
+}
+async function restoreStoreSession(){
+  try{await syncProductsWithStore();}
+  catch(e){authToken='';localStorage.removeItem('kadenStoreToken');setStoreStatus(false,'未ログイン：'+(e.message||'店舗共有は未接続'));}
+}
+(async function initStoreFeatures(){
+  try{const health=await fetch('/api/health');if(!health.ok)throw new Error('API未接続');const h=await health.json();if(!h.ready){setStoreStatus(false,'サーバー設定が未完了です');return;}}
+  catch(e){setStoreStatus(false,'共有サーバー未接続：ローカル保存のみ利用可能');return;}
+  if(authToken)await restoreStoreSession();
+})();
+
+renderProducts();renderHistory();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.warn("Service worker registration failed:", error);
+    });
+  });
+}
+</script>
+</body></html>

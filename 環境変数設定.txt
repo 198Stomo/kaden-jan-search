@@ -1,0 +1,8 @@
+Cloudflare Pages > Settings > Variables and Secrets
+
+GEMINI_API_KEY = Google AI Studioで作成したGemini APIキー（Secret）
+STORE_PASSCODE = 店舗共通パスコード（Secret。推測されにくいもの）
+SESSION_SECRET = 32文字以上のランダム文字列（Secret）
+DAILY_AI_LIMIT = 40（通常の環境変数）
+
+APIキー・パスコード・SESSION_SECRETはGitHubにコミットしないでください。
